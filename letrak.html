@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="eu"><head><meta charset="utf-8">
+<title>Letrak - Gazteok kantari</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="estilo.css">
+<style>
+header{position:sticky;top:0;z-index:1;background:#2f1e28;display:flex;justify-content:space-between;align-items:center;padding:0 14px}
+header a{padding:12px 0;font-family:Titulo,Impact,sans-serif;text-decoration:none}
+#h{max-width:900px;margin:0 auto}
+.o{background:#fff;margin-bottom:8px}
+canvas{display:block;width:100%;height:100%}
+#m{padding:30px 18px;text-align:center}
+</style></head><body>
+<header><a href="./">&larr; ATZERA</a><span id="n"></span></header>
+<div id="m">Letrak kargatzen...</div><div id="h"></div>
+<script src="pdf.min.js"></script>
+<script>
+(async()=>{
+const m=document.getElementById('m'),h=document.getElementById('h'),n=document.getElementById('n');
+try{
+pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
+const d=await pdfjsLib.getDocument({url:'letrak.pdf',isEvalSupported:false}).promise;
+const v=(await d.getPage(1)).getViewport({scale:1});
+const pinta=async o=>{
+  if(o.t)return;o.t=1;
+  try{
+  const p=await d.getPage(o.i),b=p.getViewport({scale:1});
+  o.style.aspectRatio=b.width+'/'+b.height;
+  const s=p.getViewport({scale:Math.min(o.clientWidth*Math.min(3,(devicePixelRatio||1)*1.5),1800)/b.width});
+  const c=document.createElement('canvas');c.width=s.width;c.height=s.height;
+  await p.render({canvasContext:c.getContext('2d'),viewport:s}).promise;
+  if(o.t)o.replaceChildren(c);
+  }catch(e){o.t=0}
+};
+// solo se dibujan las hojas cercanas, para no llenar la memoria del movil
+const cerca=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)pinta(e.target);else{e.target.t=0;e.target.replaceChildren()}}),{rootMargin:'1500px 0px'});
+const ve=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)n.textContent=e.target.i+' / '+d.numPages}),{rootMargin:'-50% 0px -50% 0px'});
+m.remove();
+for(let i=1;i<=d.numPages;i++){const o=document.createElement('div');o.className='o';o.i=i;o.style.aspectRatio=v.width+'/'+v.height;h.append(o);cerca.observe(o);ve.observe(o)}
+}catch(e){m.innerHTML='Ezin izan da PDFa ireki.<br><a href="https://docs.google.com/document/d/1Qc0b0R9UpMkk7KLaKY8a-Qj6c37YljWVve_qlGELtTw/edit?usp=sharing">Ireki letrak Drive-n</a>'}
+})();
+</script></body></html>
